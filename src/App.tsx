@@ -62,11 +62,11 @@ const tocItems = [
 ]
 
 const lifecycleSteps = [
-  ["01", "Structure", "Start with semantic segments"],
-  ["02", "Compose", "Write freely with completion"],
-  ["03", "Inspect", "Resolve tokens and issues"],
-  ["04", "Review", "Preview the compiled prompt"],
-  ["05", "Ship", "Export without format drift"],
+  ["01", "Organize", "Give each agent prompt a stable file"],
+  ["02", "Write", "Edit the prompt as ordinary text"],
+  ["03", "Parameterize", "Declare the variables it needs"],
+  ["04", "Review", "Inspect readable changes in Git"],
+  ["05", "Load", "Resolve the prompt by agent name"],
 ]
 
 const features: Array<{
@@ -113,7 +113,7 @@ const features: Array<{
   {
     icon: LockKeyhole,
     title: "Safe iteration",
-    copy: "Lock stable sections and keep comments out of the compiled prompt.",
+    copy: "Lock stable sections and mark editor-only comments when you need them.",
     kind: "lock",
   },
   {
@@ -132,8 +132,8 @@ const features: Array<{
 
 const comparisonRows = [
   [
-    "Prompt semantics",
-    "Segments, variables, boundaries and roles are first-class—not just text.",
+    "Prompt files are primary",
+    "Each agent prompt remains an ordinary UTF-8 string in a readable .prompt.md file.",
   ],
   [
     "Online workbench",
@@ -148,8 +148,8 @@ const comparisonRows = [
     "Prompts can remain ordinary files in the directory and workflow you control.",
   ],
   [
-    "Stable file mappings",
-    "One pim.yaml maps application-facing names to prompt files without owning your runtime.",
+    "Stable agent lookup",
+    "Directory-derived names or optional pim.yaml aliases resolve agents to prompt files.",
   ],
   [
     "Reviewable changes",
@@ -168,15 +168,15 @@ const comparisonRows = [
 const faqs = [
   {
     q: "What is PIM?",
-    a: "PIM is an online prompt editor and workspace manager built on an open prompt workspace specification. It gives prompt projects a shared vocabulary for files, mappings, segments, variables, comments, diagnostics and compiled outputs.",
+    a: "PIM is an online prompt editor and workspace manager built on an open prompt workspace specification. The core standard defines a prompt directory, agent prompt files, stable lookup and variables. Editor features such as segments, shortcuts and diagnostics are optional.",
   },
   {
     q: "What does the workspace manager handle?",
-    a: "It opens or initializes a PIM directory, navigates prompt files, maintains stable prompt-name mappings, manages variables and writing shortcuts, and compiles the selected source without taking over model execution.",
+    a: "It opens or initializes a PIM directory, navigates agent prompt files, resolves stable agent names and manages variables. Your application remains responsible for loading the resulting string and using it.",
   },
   {
     q: "Does it require a particular model provider?",
-    a: "No. Provider presets are recommended starting points, not strict requirements. Your source content stays yours while role mappings, separator styles and export rules can adapt.",
+    a: "No. A prompt file is provider-neutral text. Provider presets and separator styles are optional authoring conveniences in compatible editors.",
   },
   {
     q: "Are token counts and cache savings guaranteed?",
@@ -281,7 +281,7 @@ function EditorPreview() {
           <span>Preview</span>
           <span>Export</span>
           <span className="window-button">
-            <Play /> Compile
+            <Play /> Preview
           </span>
         </div>
       </div>
@@ -595,7 +595,7 @@ function FeatureIllustration({
 
 function App() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const configSnippet = `spec: pim/v0.1\nworkspace:\n  name: support-prompts\n  promptDirectory: prompts\n\nagents:\n  support: agents/support.prompt.md\n\nvariables:\n  customer_name:\n    required: true`
+  const configSnippet = `spec: pim/v0.1\nworkspace:\n  name: support-prompts\n\nagents:\n  support: agents/support.prompt.md\n\nvariables:\n  customer_name:\n    required: true`
   const promptSnippet = `## Role\n\nYou are a careful support specialist.\n\n## Request\n\nHelp {{customer_name}} with their request.`
 
   function goTo(id: string) {
@@ -670,11 +670,11 @@ function App() {
           </div>
           <div className="rail-block">
             <p className="rail-title">What PIM manages</p>
-            <span>Prompt source</span>
-            <span>Semantic segments</span>
-            <span>Variables & comments</span>
-            <span>Name-to-file mappings</span>
-            <span>Compiled outputs</span>
+            <span>Agent prompt files</span>
+            <span>Prompt directory</span>
+            <span>Variables</span>
+            <span>Agent-to-file aliases</span>
+            <span>Workspace metadata</span>
           </div>
           <div className="rail-block">
             <p className="rail-title">Project principles</p>
@@ -712,9 +712,9 @@ function App() {
                   <span className="highlight">Manage the workspace.</span>
                 </h1>
                 <p className="hero-lede">
-                  Structure, validate, organize and compile the prompts behind
-                  your AI application in one browser workbench—using an open
-                  file format you can keep in Git.
+                  Organize, write and manage every agent prompt behind your AI
+                  application in one browser workbench—using an open directory
+                  format you can keep in Git.
                 </p>
                 <div className="hero-actions">
                   <Button size="lg" render={<a href={editorUrl} />}>
@@ -791,8 +791,8 @@ function App() {
                 <p className="eyebrow">The PIM workspace model</p>
                 <strong>One readable source for every prompt.</strong>
                 <span>
-                  Map stable names to files, declare shared authoring metadata,
-                  and compile each prompt for its destination.
+                  Keep agent prompts under one directory, resolve stable names
+                  to files, and declare the variables each prompt uses.
                 </span>
               </div>
               <Button variant="outline" onClick={() => goTo("#specification")}>
@@ -831,7 +831,7 @@ function App() {
               </div>
               <p>
                 <strong>Familiar like a code editor.</strong> Legible like a
-                document. Structured like a compiler.
+                document. Organized like a workspace.
               </p>
               <Button variant="outline" onClick={() => goTo("#specification")}>
                 Product principles <ArrowRight />
@@ -962,17 +962,17 @@ function App() {
               <article>
                 <span className="matrix-number">01</span>
                 <PackageOpen />
-                <h3>An open semantic model</h3>
+                <h3>A minimal open contract</h3>
                 <p>
-                  Segments, variables, boundaries, roles and compiled targets
-                  share a stable vocabulary.
+                  Agent prompt files, stable lookup and variables share a
+                  portable vocabulary. A prompt remains a string.
                 </p>
                 <div className="schema-chain">
-                  <span>source</span>
+                  <span>agent name</span>
                   <ArrowRight />
-                  <span>AST</span>
+                  <span>prompt file</span>
                   <ArrowRight />
-                  <span>target</span>
+                  <span>string</span>
                 </div>
               </article>
               <article>
@@ -1013,7 +1013,7 @@ function App() {
           </section>
 
           <section className="agents-section content-width" id="workspace">
-            <SectionHeading copy="PIM keeps the file you are writing connected to the names, variables and compiler targets used by the wider prompt project.">
+            <SectionHeading copy="PIM keeps the file you are writing connected to the agent name and variables used by the wider prompt project.">
               Edit the prompt.{" "}
               <span className="highlight-inline">Manage its workspace.</span>
             </SectionHeading>
@@ -1063,14 +1063,14 @@ function App() {
                     <Check /> agent:support → agents/support.prompt.md
                   </p>
                   <p>
-                    <Check /> prompt:classify_ticket →
-                    tasks/classify-ticket.prompt.md
+                    <Check /> agent:quality-review →
+                    agents/quality-review.prompt.md
                   </p>
                   <p>
-                    <i>→</i> 4 prompt files · 3 variables · 0 errors
+                    <i>→</i> 2 agent prompts · 3 variables · 0 errors
                   </p>
                   <p>
-                    <i>→</i> Markdown, XML and plain targets ready
+                    <i>→</i> Raw UTF-8 prompt strings ready to load
                   </p>
                 </div>
               </article>
@@ -1080,25 +1080,25 @@ function App() {
                     "00",
                     FileText,
                     "pim.yaml",
-                    "Portable workspace identity, mappings and authoring metadata.",
+                    "Portable workspace identity, agent aliases and variables.",
                   ],
                   [
                     "01",
                     FileCode2,
                     ".prompt.md",
-                    "Canonical Markdown source with semantic heading boundaries.",
+                    "Readable prompt text; Markdown structure is optional.",
                   ],
                   [
                     "02",
                     Network,
-                    "Name → file maps",
-                    "Stable application names without duplicating prompt content.",
+                    "Agent → file lookup",
+                    "Directory-derived IDs with optional explicit aliases.",
                   ],
                   [
                     "03",
                     Code2,
                     "Browser workbench",
-                    "Edit, validate, compile and save through one interface.",
+                    "Edit, validate and save through one interface.",
                   ],
                 ].map(([num, Icon, title, copy]) => (
                   <article key={num as string}>
@@ -1127,19 +1127,19 @@ function App() {
                     <Check /> Plain files as the durable source
                   </li>
                   <li>
-                    <Check /> Deterministic compilation
+                    <Check /> Deterministic agent-to-file lookup
                   </li>
                   <li>
-                    <Check /> Versioned provider metadata
+                    <Check /> Explicit variable declarations
                   </li>
                   <li>
-                    <Check /> Escape-safe exported output
+                    <Check /> Raw UTF-8 prompt loading
                   </li>
                 </ul>
                 <div className="layer-diagram">
                   <span>WORKSPACE</span>
-                  <span>SEMANTIC MODEL</span>
-                  <span>COMPILED TARGETS</span>
+                  <span>AGENT PROMPTS</span>
+                  <span>VARIABLES</span>
                 </div>
               </article>
               <article>
@@ -1230,29 +1230,23 @@ function App() {
                   <FileCode2 /> Prompt source
                 </span>
                 <span>
-                  <Braces /> Compiled targets
+                  <Braces /> Variables
                 </span>
               </div>
               <div className="starter-content">
                 <div className="config-tree">
-                  <p>support-prompts/</p>
+                  <p>prompts/</p>
                   <span>
                     <FileText /> pim.yaml
                   </span>
                   <span>
-                    <Folder /> prompts
-                  </span>
-                  <span className="indent">
                     <Folder /> agents
                   </span>
                   <span className="indent">
                     <FileCode2 /> support.prompt.md
                   </span>
                   <span className="indent">
-                    <Folder /> tasks
-                  </span>
-                  <span className="indent">
-                    <FileCode2 /> classify-ticket.prompt.md
+                    <FileCode2 /> quality-review.prompt.md
                   </span>
                 </div>
                 <div className="code-snippets">
@@ -1380,7 +1374,7 @@ function App() {
           </nav>
           <div className="right-rail-bottom">
             <p>Write prompts like they matter.</p>
-            <span>Structure · manage · compile</span>
+            <span>Write · organize · load</span>
             <Button size="sm" render={<a href={editorUrl} />}>
               Open editor <ArrowRight />
             </Button>
